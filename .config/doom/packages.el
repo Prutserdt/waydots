@@ -6,10 +6,6 @@
 
 (package! visual-fill-column)
 
-;;(package! org-babel-eval-in-repl)
-;;(package! eval-in-repl)
-;;(package! jupyter)
-
 (package! org-auto-tangle)
 
 (package! ghostel)
@@ -18,7 +14,6 @@
 (package! vterm-toggle)
 (package! vundo)
 
-;;(package! gptel)
 (package! gptel :recipe (:nonrecursive t))
 
 (unpin! org-roam)

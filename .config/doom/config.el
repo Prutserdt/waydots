@@ -123,30 +123,31 @@
 (map! :map global-map
       "<mouse-3>" #'context-menu-open)
 
-(require 'smartparens)
+(after! smartparens
+  ;; Enable Smartparens and matching-pair highlighting in Org buffers.
+  (add-hook 'org-mode-hook #'smartparens-mode)
+  (add-hook 'org-mode-hook #'show-smartparens-mode)
 
-;; Enable smartparens only in org mode
-(sp-local-pair 'org-mode "=" "=" :post-handlers '(:add ("||_" "SPC")))
-(sp-local-pair 'org-mode "~" "~" :post-handlers '(:add ("||_" "SPC")))
+  ;; Source-edit buffers opened with C-c ' use a programming major mode
+  ;; such as python-mode, emacs-lisp-mode, or sh-mode.
+  (add-hook 'prog-mode-hook #'smartparens-mode)
+  (add-hook 'prog-mode-hook #'show-smartparens-mode)
 
-(defun sp-insert-equal ()
-   "Insert '==' and place the cursor in the middle."
-   (interactive)
-   (insert "==")
-   (backward-char 1))
+  ;; Treat = and ~ as Org emphasis/verbatim pairs.
+  (sp-with-modes '(org-mode)
+    (sp-local-pair "=" "="
+                  :post-handlers '(:add ("||_" "SPC")))
+    (sp-local-pair "~" "~"
+                  :post-handlers '(:add ("||_" "SPC")))))
 
-(defun sp-insert-tilde ()
-   "Insert '~~' and place the cursor in the middle."
-   (interactive)
-   (insert "~~")
-   (backward-char 1))
+;;(setq org-src-fontify-natively t)
 
-; Bind the functions to the = and ~ keysin all modes.
-(with-eval-after-load 'smartparens
-  (define-key smartparens-mode-map (kbd "=") 'sp-insert-equal)
-  (define-key smartparens-mode-map (kbd "~") 'sp-insert-tilde))
+(after! org
+  (setq org-src-fontify-natively t
+        org-src-tab-acts-natively t)
 
-(add-hook 'org-mode-hook 'smartparens-mode)
+  (add-hook 'org-src-mode-hook #'smartparens-mode)
+  (add-hook 'org-src-mode-hook #'show-smartparens-mode))
 
 (setq doom-theme 'doom-tokyo-night)
 
@@ -156,18 +157,19 @@
 (set-face-attribute 'default nil :height 130 :font "Hack 13")
 
 (after! hl-todo
-  ;; Tokyo Night palette
   (setq hl-todo-keyword-faces
-        '(("TODO"       . "#7aa2f7") ; blue
-          ("FIXME"      . "#f7768e") ; red
-          ("BUG"        . "#f7768e") ; red
-          ("HACK"       . "#bb9af7") ; purple
-          ("NOTE"       . "#7dcfff") ; cyan
-          ("REVIEW"     . "#9ece6a") ; green
-          ("DEPRECATED" . "#e0af68") ; yellow
-          ("WARN"       . "#ff9e64"))) ; orange
-  ;; hl-todo already provides this global mode.
-  (global-hl-todo-mode +1))
+        '(("TODO"       . "#7aa2f7")
+          ("FIXME"      . "#f7768e")
+          ("BUG"        . "#f7768e")
+          ("HACK"       . "#bb9af7")
+          ("NOTE"       . "#7dcfff")
+          ("REVIEW"     . "#9ece6a")
+          ("DEPRECATED" . "#e0af68")
+          ("WARN"       . "#ff9e64")))
+
+  (add-hook 'prog-mode-hook #'hl-todo-mode)
+  (add-hook 'text-mode-hook #'hl-todo-mode)
+  (add-hook 'org-mode-hook #'hl-todo-mode))
 
 ;; Use a 110-column text area everywhere.
 (setq-default fill-column 110)
@@ -294,7 +296,7 @@
 
 (unless (file-exists-p (expand-file-name "~/.config/doom/scratch.org"))
   (with-temp-file (expand-file-name "~/.config/doom/scratch.org")
-    (insert "* ❗ An _org-mode_ ~scratch buffer~ /for/ *hacking* ❗\n"
+    (insert "* ❗ An _org-mode_ ~scratch buffer~ /for/ *hacking* ❗"
             "Just delete this text, this doesn't need to be sticky!")))
 
 (add-to-list 'auto-mode-alist '("\\.ino\\'" . c-mode))

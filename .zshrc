@@ -71,3 +71,4 @@ bindkey '^[[3;5~' kill-word
 # Enable history search with up/down arrow keys
 bindkey "^[[A" history-search-backward
 bindkey "^[[B" history-search-forward
+export PATH="$HOME/.local/bin:$PATH"

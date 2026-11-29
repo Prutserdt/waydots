@@ -1,4 +1,4 @@
-#+TITLE: My configuration of Doom Emacs
+#+TITLE: My configuration of doom Emacs
 #+auto_tangle: t
 #+AUTHOR: Prutserdt
 [[file:doom-emacs-stallman.png]]
@@ -56,7 +56,6 @@ The list of available modules can be checked in Doom Emacs by ~M-x~ ~Doom/help-m
 
        :ui
        doom                ; what makes DOOM look the way it does
-       ;doom-dashboard      ; a nifty splash screen for Emacs
        (emoji +unicode)    ; ð
        hl-todo             ; highlight TODO/FIXME/NOTE/DEPRECATED/HACK/REVIEW
        modeline            ; snazzy, Atom-inspired modeline, plus API
@@ -92,14 +91,12 @@ The list of available modules can be checked in Doom Emacs by ~M-x~ ~Doom/help-m
        pdf                 ; pdf enhancements
        lsp                 ; M-x vscode
        llm                 ; 
-       ;;evil-magit        ; An evil porcelain for Emacs
 
        :lang
        rust                ; rust roest
        emacs-lisp          ; drown in parentheses
        (org                ; organize your plain life in plain text
         +pretty            ; pretty is better than ugly
-        ;;+roam2           ; wander around notes
         +roam              ; wander around notes
         +dragndrop)        ; drop files/images into org
       (python +lsp +pyenv) ; beautiful is better than ugly
@@ -108,7 +105,6 @@ The list of available modules can be checked in Doom Emacs by ~M-x~ ~Doom/help-m
 
        :os
        tty                 ; zou terminal experience moeten verbeteren...
-
        :config
        (default +bindings +smartparens)
 )
@@ -132,13 +128,6 @@ Centering text to the middle of the window can be done by the visual-fill-column
 (package! visual-fill-column)
 #+END_SRC
 
-Settings for python hacking.
-#+BEGIN_SRC emacs-lisp :tangle packages.el :results silent
-;;(package! org-babel-eval-in-repl)
-;;(package! eval-in-repl)
-;;(package! jupyter)
-#+END_SRC
-
 To automate tangling of code blocks in org-mode, the following package is installed. For auto tangling to work the following line should be added to the start of the org file ~#+auto_tangle: t~. When this is added the source blocks are automatically tangled when an org document is saved, pretty sweet😃.
 #+BEGIN_SRC emacs-lisp :tangle packages.el :results silent
 (package! org-auto-tangle)
@@ -155,7 +144,6 @@ Ghostel is a emacs package for the ghostty terminal. For now I also keep the vte
 
 The large language model package gptel.
 #+BEGIN_SRC emacs-lisp :tangle packages.el :results silent
-;;(package! gptel)
 (package! gptel :recipe (:nonrecursive t))
 #+END_SRC
 
@@ -333,33 +321,38 @@ The top menu is removed but this does give interesting information. I bound it t
 #+END_SRC
 
 ** Smart parens
-The =smartparens= package in Emacs is designed to enhance editing parentheses and other paired structures (like brackets and quotes). I am adding the '=' and '~' signs to it.
+Configures Smartparens in Org and programming-mode buffers, including matching-pair highlighting. It also adds special handling for Org’s === and =~= markup delimiters and enables native fontification in Org source blocks.
 #+BEGIN_SRC emacs-lisp :tangle config.el :results silent
-(require 'smartparens)
+(after! smartparens
+  ;; Enable Smartparens and matching-pair highlighting in Org buffers.
+  (add-hook 'org-mode-hook #'smartparens-mode)
+  (add-hook 'org-mode-hook #'show-smartparens-mode)
 
-;; Enable smartparens only in org mode
-(sp-local-pair 'org-mode "=" "=" :post-handlers '(:add ("||_" "SPC")))
-(sp-local-pair 'org-mode "~" "~" :post-handlers '(:add ("||_" "SPC")))
+  ;; Source-edit buffers opened with C-c ' use a programming major mode
+  ;; such as python-mode, emacs-lisp-mode, or sh-mode.
+  (add-hook 'prog-mode-hook #'smartparens-mode)
+  (add-hook 'prog-mode-hook #'show-smartparens-mode)
 
-(defun sp-insert-equal ()
-   "Insert '==' and place the cursor in the middle."
-   (interactive)
-   (insert "==")
-   (backward-char 1))
+  ;; Treat = and ~ as Org emphasis/verbatim pairs.
+  (sp-with-modes '(org-mode)
+    (sp-local-pair "=" "="
+                  :post-handlers '(:add ("||_" "SPC")))
+    (sp-local-pair "~" "~"
+                  :post-handlers '(:add ("||_" "SPC")))))
 
-(defun sp-insert-tilde ()
-   "Insert '~~' and place the cursor in the middle."
-   (interactive)
-   (insert "~~")
-   (backward-char 1))
+;;(setq org-src-fontify-natively t)
+#+end_src
 
-; Bind the functions to the = and ~ keysin all modes.
-(with-eval-after-load 'smartparens
-  (define-key smartparens-mode-map (kbd "=") 'sp-insert-equal)
-  (define-key smartparens-mode-map (kbd "~") 'sp-insert-tilde))
 
-(add-hook 'org-mode-hook 'smartparens-mode)
-#+END_SRC
+This config improves the editing experience for source blocks in Org files by enabling native syntax highlighting and indentation, and activating Smartparens while editing block contents.
+#+BEGIN_SRC emacs-lisp :tangle config.el :results silent
+(after! org
+  (setq org-src-fontify-natively t
+        org-src-tab-acts-natively t)
+
+  (add-hook 'org-src-mode-hook #'smartparens-mode)
+  (add-hook 'org-src-mode-hook #'show-smartparens-mode))
+#+end_src
 
 ** Theming and graphical settings
 Setting the *superior* tokyo-night theme.😎
@@ -375,23 +368,23 @@ A *superior* font is set here for all the text.
 (set-face-attribute 'default nil :height 130 :font "Hack 13")
 #+END_SRC
 
-Make the highlighting global for the hl-words TODO/FIXME/NOTE/DEPRECATED/HACK/REVIEW with ~hl-todo-mode~.
+Highlight TODO-style keywords in programming, text, and Org buffers with ~hl-todo-mode~, using a Tokyo Night-inspired color palette.
 #+BEGIN_SRC emacs-lisp :tangle config.el :results silent
 (after! hl-todo
-  ;; Tokyo Night palette
   (setq hl-todo-keyword-faces
-        '(("TODO"       . "#7aa2f7") ; blue
-          ("FIXME"      . "#f7768e") ; red
-          ("BUG"        . "#f7768e") ; red
-          ("HACK"       . "#bb9af7") ; purple
-          ("NOTE"       . "#7dcfff") ; cyan
-          ("REVIEW"     . "#9ece6a") ; green
-          ("DEPRECATED" . "#e0af68") ; yellow
-          ("WARN"       . "#ff9e64"))) ; orange
-  ;; hl-todo already provides this global mode.
-  (global-hl-todo-mode +1))
+        '(("TODO"       . "#7aa2f7")
+          ("FIXME"      . "#f7768e")
+          ("BUG"        . "#f7768e")
+          ("HACK"       . "#bb9af7")
+          ("NOTE"       . "#7dcfff")
+          ("REVIEW"     . "#9ece6a")
+          ("DEPRECATED" . "#e0af68")
+          ("WARN"       . "#ff9e64")))
 
-#+END_SRC
+  (add-hook 'prog-mode-hook #'hl-todo-mode)
+  (add-hook 'text-mode-hook #'hl-todo-mode)
+  (add-hook 'org-mode-hook #'hl-todo-mode))
+#+end_src
 
 To align the Emacs window with text in the middle of the screen  visual-fill is used. This configuration is especially useful for maximized windows on an ultrawide monitor, providing a clean and centered workspace. This alignment will work with text files and also with programming language files. I also set it for my terminal ghostel (and vterm).
 #+BEGIN_SRC emacs-lisp :tangle config.el :results silent
@@ -569,7 +562,7 @@ I want to use an org file as a permanent scratch buffer. If it does not exist th
 #+BEGIN_SRC emacs-lisp :tangle config.el  :results silent
 (unless (file-exists-p (expand-file-name "~/.config/doom/scratch.org"))
   (with-temp-file (expand-file-name "~/.config/doom/scratch.org")
-    (insert "* ❗ An _org-mode_ ~scratch buffer~ /for/ *hacking* ❗\n"
+    (insert "* ❗ An _org-mode_ ~scratch buffer~ /for/ *hacking* ❗"
             "Just delete this text, this doesn't need to be sticky!")))
 #+END_SRC
 
