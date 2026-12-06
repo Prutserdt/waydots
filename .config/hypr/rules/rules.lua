@@ -88,6 +88,20 @@ function M.setup(theme)
     opacity = 0.90,
     --opacity = "0.90 override 0.90 override",
   })
+
+  
+  -- Dunst layer rule
+  hl.layer_rule({
+    name = "dunst-effects",
+    match = {
+      namespace = "^notifications$",
+    },
+    blur = true,
+    dim_around = false,
+  })
+
 end
 
 return M
+
+

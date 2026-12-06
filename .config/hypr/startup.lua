@@ -12,7 +12,8 @@ function M.setup()
     hl.exec_cmd("waybar")
     hl.exec_cmd("syncthing")
     hl.exec_cmd("emacs --daemon")
-
+    hl.exec_cmd("polkit-gnome-authentication-agent-1")
+    
     -- Store text clipboard history in the background.
     hl.exec_cmd(
       "sh -c 'wl-paste --type text --watch cliphist store >/dev/null 2>&1 &'"

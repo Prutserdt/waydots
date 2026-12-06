@@ -12,7 +12,8 @@ done
 
 # Get connected monitor names
 mapfile -t monitors < <(
-    hyprctl monitors -j | jq -r '.[].name'
+    #hyprctl monitors -j | jq -r '.[].name'
+    hyprctl monitors all -j | jq -r '.[].name'
 )
 
 if ((${#monitors[@]} == 0)); then
@@ -65,5 +66,5 @@ for monitor in "${monitors[@]}"; do
     fi
 done
 
-# Ensure the selected monitor is enabled
+##  Ensure the selected monitor is enabled
 set_monitor_state "$selected_monitor" false

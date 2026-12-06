@@ -49,7 +49,7 @@ while true; do
 done
 
 if [[ -z "$selected_url" ]]; then
-    notify-send -t 5000 "Rofi bookmarks" "$notification_message"
+    notify-send "Rofi bookmarks" "$notification_message"
     exit 0
 fi
 
@@ -122,4 +122,4 @@ fi
 printf "Opened URL in Brave: %s\n" "$final_url"
 
 # The only notification in the script.
-notify-send -t 5000 "Rofi bookmarks" "$notification_message"
+notify-send "Rofi bookmarks" "$notification_message"

@@ -89,7 +89,7 @@
     # The transparency of the window.  Range: [0; 100].
     # This option will only work if a compositing window manager is
     # present (e.g. xcompmgr, compiz, etc.). (X11 only)
-    transparency = 0
+    transparency = 00
 
     # Draw a line of "separator_height" pixel height between two
     # notifications.
@@ -368,7 +368,11 @@
 
 [urgency_normal]
     background = "#11111b"
-    foreground = "#cdd6f4"
+    #foreground = "#cdd6f4"
+    foregrount = "#ff9e64"
+    #background = "#000000AA"
+    #background = "#ff9e64"
+    #foreground = "#ff9e64"
     timeout = 5
     override_pause_level = 30
     # Icon for notifications with normal urgency
