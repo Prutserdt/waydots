@@ -149,6 +149,7 @@
   (add-hook 'org-src-mode-hook #'smartparens-mode)
   (add-hook 'org-src-mode-hook #'show-smartparens-mode))
 
+(mapc #'disable-theme custom-enabled-themes)
 (setq doom-theme 'doom-tokyo-night)
 
 ;;(load-theme doom-theme t)
@@ -278,13 +279,26 @@
   (my-modeline-toggle)
   (my-transparency-toggle))
 
-(defun my-column-width-toggle ()
-  "Toggle the width of the characters."
-  (interactive)
+;;( defun my-column-width-toggle ()
+ ;;  "Toggle the width of the characters."
+ ;;  (interactive)
 
-  (if (equal fill-column 110)
-      (setq fill-column 140)
-    (setq fill-column 110)))
+ ;;  (if (equal fill-column 110)
+ ;;      (setq fill-column 140)
+ ;;    (setq fill-column 110)))
+
+
+(defun my-column-width-toggle ()
+  "Toggle the current buffer's text width between 110 and 140 columns."
+  (interactive)
+  (let ((width (if (equal visual-fill-column-width 110) 140 110)))
+    (setq-local fill-column width)
+    (setq-local visual-fill-column-width width)
+    ;; Refresh the centered area if visual-fill-column is active.
+    (when (bound-and-true-p visual-fill-column-mode)
+      (visual-fill-column-mode -1)
+      (visual-fill-column-mode 1))
+    (message "Text width: %d columns" width)))
 
 (setq! evil-want-Y-yank-to-eol nil)
 
@@ -396,7 +410,8 @@
         (gptel-make-openai "OpenAI"
           :key gptel-api-key
           :stream t))
-  (setq gptel-model "gpt-5.6-luna"))
+  ;;  (setq gptel-model "gpt-5.6-luna")) ;; this was a great model, and cheap
+  (setq gptel-model "gpt-6.1-terra"))
 
 (defun my-region-select-gptel-send ()
   "Select text at point to the end of buffer and send this to the LLM (gptel-send). The output will be generated at the bottom of the buffer."

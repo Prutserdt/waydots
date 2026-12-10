@@ -40,14 +40,13 @@ NOTE: if the startup is slow then it has nothing to do with the configuration bu
 This file controls what Doom modules are enabled and what order they load in
 Add a note to ~init.el~ to highlight that this file should not be edited directly.
 #+BEGIN_SRC emacs-lisp :tangle init.el :results silent
+;;; -*- lexical-binding: t; -*-
 ;; NOTE: This file is generated from ~/.config/doom/README.org
 ;;       Do not edit directly and modify the org file and tangle in emacs
 #+END_SRC
 
-
 The list of available modules can be checked in Doom Emacs by ~M-x~ ~Doom/help-modules~ and can be added to the list of modules listed below. Online module info can also be found [[https://github.com/doomemacs/doomemacs/blob/master/docs/modules.org][here]].
 #+BEGIN_SRC emacs-lisp :tangle init.el :results silent
-;;; -*- lexical-binding: t; -*-
 
 (doom! :completion
        company             ; the ultimate code completion backend
@@ -111,16 +110,12 @@ The list of available modules can be checked in Doom Emacs by ~M-x~ ~Doom/help-m
 #+END_SRC
 
 * packages.el
+Here the packages are defined which should be installed. This is an addition to the already installed and loaded modules of ~init.el~. This file shouldn't be byte compiled.
 Again a NOTE is added to ~packages.el~ to *not* edit this file.
 #+BEGIN_SRC emacs-lisp :tangle packages.el :results silent
+;;; packages.el -*- lexical-binding: t; no-byte-compile: t; -*-
 ;; NOTE: This file is generated from ~/.config/doom/README.org
 ;;       Do not edit directly and modify the org file and tangle in emacs
-#+END_SRC
-
-Here the packages are defined which should be installed. This is an addition to the already installed and loaded modules of ~init.el~. This file shouldn't be byte compiled.
-#+BEGIN_SRC emacs-lisp :tangle packages.el :results silent
-;; -*- no-byte-compile: t; -*-
-;;; -*- lexical-binding: t; -*-
 #+END_SRC
 
 Centering text to the middle of the window can be done by the visual-fill-column package.
@@ -357,6 +352,7 @@ This config improves the editing experience for source blocks in Org files by en
 ** Theming and graphical settings
 Setting the *superior* tokyo-night theme.😎
 #+BEGIN_SRC emacs-lisp :tangle config.el :results silent
+(mapc #'disable-theme custom-enabled-themes)
 (setq doom-theme 'doom-tokyo-night)
 
 ;;(load-theme doom-theme t)
@@ -529,14 +525,30 @@ A combination of the previous three toggles that are applied all at once.
 
 This toggle will increase/decrease the width of the text. Not really much to do with distractions actually.
 #+BEGIN_SRC emacs-lisp :tangle config.el :results silent
-(defun my-column-width-toggle ()
-  "Toggle the width of the characters."
-  (interactive)
+;;( defun my-column-width-toggle ()
+ ;;  "Toggle the width of the characters."
+ ;;  (interactive)
 
-  (if (equal fill-column 110)
-      (setq fill-column 140)
-    (setq fill-column 110)))
+ ;;  (if (equal fill-column 110)
+ ;;      (setq fill-column 140)
+ ;;    (setq fill-column 110)))
+
+
+(defun my-column-width-toggle ()
+  "Toggle the current buffer's text width between 110 and 140 columns."
+  (interactive)
+  (let ((width (if (equal visual-fill-column-width 110) 140 110)))
+    (setq-local fill-column width)
+    (setq-local visual-fill-column-width width)
+    ;; Refresh the centered area if visual-fill-column is active.
+    (when (bound-and-true-p visual-fill-column-mode)
+      (visual-fill-column-mode -1)
+      (visual-fill-column-mode 1))
+    (message "Text width: %d columns" width)))
+
+
 #+end_src
+
 
 ** Evil mode configuration
 The default setting of Evil mode in Doom Emacs is to use Y in normal mode to yank the whole line from the cursor position. This is obviously the *incorrect* way and is reverted here to copy the whole line, regardless of cursor position.
@@ -689,7 +701,8 @@ A chatGPT key can be generated here: https://platform.openai.com/account/api-key
         (gptel-make-openai "OpenAI"
           :key gptel-api-key
           :stream t))
-  (setq gptel-model "gpt-5.6-luna"))
+  ;;  (setq gptel-model "gpt-5.6-luna")) ;; this was a great model, and cheap
+  (setq gptel-model "gpt-6.1-terra"))
 #+END_SRC
 
 An helper for my LLM (gptel). I am usually working with code at the bottom of a buffer and want to select the text from the cursor below to the bottom and send that region to the chatbot.

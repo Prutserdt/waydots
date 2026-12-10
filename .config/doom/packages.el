@@ -1,8 +1,6 @@
+;;; packages.el -*- lexical-binding: t; no-byte-compile: t; -*-
 ;; NOTE: This file is generated from ~/.config/doom/README.org
 ;;       Do not edit directly and modify the org file and tangle in emacs
-
-;; -*- no-byte-compile: t; -*-
-;;; -*- lexical-binding: t; -*-
 
 (package! visual-fill-column)
 

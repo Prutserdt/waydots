@@ -1,7 +1,6 @@
+;;; -*- lexical-binding: t; -*-
 ;; NOTE: This file is generated from ~/.config/doom/README.org
 ;;       Do not edit directly and modify the org file and tangle in emacs
-
-;;; -*- lexical-binding: t; -*-
 
 (doom! :completion
        company             ; the ultimate code completion backend
