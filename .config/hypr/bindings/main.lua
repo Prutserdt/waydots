@@ -68,6 +68,18 @@ function M.setup()
   hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "down" }))
   hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }))
 
+  -- Cycle forward throuh normal and floating windows
+  hl.bind( "SUPER + ALT + K", function()
+      hl.dispatch(hl.dsp.window.cycle_next({}))
+      hl.dispatch(hl.dsp.window.bring_to_top())
+  end)
+
+  -- Cycle backward throuh normal and floating windows
+  hl.bind( "SUPER + ALT + J", function()
+      hl.dispatch(hl.dsp.window.cycle_next({ prev = true }))
+      hl.dispatch(hl.dsp.window.bring_to_top())
+  end)
+
   ----------------
   -- WINDOW MOVING
   ----------------

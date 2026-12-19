@@ -37,15 +37,17 @@ function M.setup()
 
   -- PCManFM
   hl.bind(
-    appsMod .. " + SHIFT + T",
+    appsMod .. " + T",
     --hl.dsp.exec_cmd("ghostty -e zsh -lc yazi")
-    hl.dsp.exec_cmd("pcmanfm")
+    --hl.dsp.exec_cmd("ghostty -e yazi")
+    hl.dsp.exec_cmd("ghostty -e yazi ~/Downloads")
   )
 
   -- Doublecmb
   hl.bind(
-    appsMod .. " + T",
-    hl.dsp.exec_cmd("QT_STYLE_OVERRIDE=Adwaita-Dark QT_QPA_PLATFORMTHEME=gtk3 doublecmd")
+    appsMod .. " + SHIFT + T",
+    hl.dsp.exec_cmd("pcmanfm")
+    --hl.dsp.exec_cmd("QT_STYLE_OVERRIDE=Adwaita-Dark QT_QPA_PLATFORMTHEME=gtk3 doublecmd")
   )
 
   -- Hyprlock

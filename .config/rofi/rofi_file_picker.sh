@@ -24,6 +24,7 @@ while true; do
 
     ACTION=$(
         printf '%s\n' \
+            "Open with default application" \
             "Open terminal and paste filename" \
             "Copy dirname and basename" \
             "Show file in rofi" \
@@ -34,6 +35,12 @@ while true; do
     )
 
     case "$ACTION" in
+        "Open with default application")
+            #xdg-open "$FILE" >/dev/null 2>&1 & 
+            gio open "$FILE" >/dev/null 2>&1 &
+            exit 0
+            ;;
+
         "Open terminal and paste filename")
             printf '%s' "$NAME" | wl-copy
 
