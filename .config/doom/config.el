@@ -157,6 +157,13 @@
 
 (set-face-attribute 'default nil :height 130 :font "Hack 13")
 
+(after! org-modern
+  (custom-set-faces!
+    '(org-modern-date-active   :height 1.0 :foreground "#e5c07b")
+    '(org-modern-date-inactive :height 1.0 :foreground "#61afef")
+    '(org-modern-time-active   :height 1.0 :foreground "#e5c07b")
+    '(org-modern-time-inactive :height 1.0 :foreground "#61afef")))
+
 (after! hl-todo
   (setq hl-todo-keyword-faces
         '(("TODO"       . "#7aa2f7")
@@ -427,6 +434,10 @@
     (deactivate-mark)))    ; Deselect the region
 
 (setq org-modern-star '( "◉" "○" "✿" "✸" "⁖" ))
+(after! org
+  (setq org-startup-indented nil)
+  ;; Disable it even if another startup setting enables it.
+  (add-hook 'org-mode-hook (lambda () (org-indent-mode -1)) t))
 
 (custom-set-faces
   '(org-level-1 ((t (:inherit outline-1 :height 1.5))))

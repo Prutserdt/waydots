@@ -21,6 +21,7 @@
   - [[#ghostel-ghostty-in-emacs][Ghostel, ghostty in emacs]]
   - [[#llms-in-emacs][LLMs in emacs]]
   - [[#org-mode-configuration][Org-mode configuration]]
+  - [[#org-table-csv-conversions][Org table csv conversions]]
   - [[#org-roam-configuration][Org-roam configuration]]
   - [[#org-roam-ui-configuration][Org-roam-ui configuration]]
   - [[#layout-for-hacking-code-scratch-buffer-and-emacs-messages][Layout for hacking code (scratch buffer and emacs messages)]]
@@ -359,10 +360,17 @@ Setting the *superior* tokyo-night theme.😎
 (set-face-attribute 'default nil :background "#121212")
 #+END_SRC
 
-A *superior* font is set here for all the text.
+A *superior* font is set here for all the text. Also the org-modern default settings is changed here, cause the default messes up tables because the font is not inline and columns are not properly alligned.
 #+BEGIN_SRC emacs-lisp :tangle config.el :results silent
 (set-face-attribute 'default nil :height 130 :font "Hack 13")
-#+END_SRC
+
+(after! org-modern
+  (custom-set-faces!
+    '(org-modern-date-active   :height 1.0 :foreground "#e5c07b")
+    '(org-modern-date-inactive :height 1.0 :foreground "#61afef")
+    '(org-modern-time-active   :height 1.0 :foreground "#e5c07b")
+    '(org-modern-time-inactive :height 1.0 :foreground "#61afef")))
+#+end_src
 
 Highlight TODO-style keywords in programming, text, and Org buffers with ~hl-todo-mode~, using a Tokyo Night-inspired color palette.
 #+BEGIN_SRC emacs-lisp :tangle config.el :results silent
@@ -722,9 +730,13 @@ An helper for my LLM (gptel). I am usually working with code at the bottom of a 
 #+END_SRC
 
 ** Org-mode configuration
-More eye candy by superstar bullets in org mode instead of the default ~*~. This requires (org +pretty) in ~init.el~.
+More eye candy by superstar bullets in org mode instead of the default ~*~. This requires (org +pretty) in ~init.el~. I also removed the indentation that is the default on doom emacs.
 #+BEGIN_SRC emacs-lisp :tangle config.el :results silent
 (setq org-modern-star '( "◉" "○" "✿" "✸" "⁖" ))
+(after! org
+  (setq org-startup-indented nil)
+  ;; Disable it even if another startup setting enables it.
+  (add-hook 'org-mode-hook (lambda () (org-indent-mode -1)) t))
 #+END_SRC
 
 Setting the size of the headers in org mode and the document titled, ordered by the level of course.
@@ -754,7 +766,8 @@ Automatically tangling by the org-auto-tangle package.
   :hook (org-mode . org-auto-tangle-mode))
 #+END_SRC
 
-A function to copy an org-table at point and make it in the right format (tab separated columns) to be pasted into excel. First the table is converted and saved as a csv file to a temporary RAM file, pasted into the clipboard in csv format and then converted to be tab separated.
+** Org table csv conversions
+A function to copy an org-table at point and make it in the right format (tab separated columns) to be pasted into spreadsheets. First the table is converted and saved as a csv file to a temporary RAM file, pasted into the clipboard in csv format and then converted to be tab separated.
 #+BEGIN_SRC emacs-lisp :tangle config.el :results silent
 (defun my-export-org-table-to-system-clipboard ()
   "Export the org-mode table at point as a CSV file in system memory and copy to clipboard."
@@ -770,7 +783,7 @@ A function to copy an org-table at point and make it in the right format (tab se
     (my-convert-comma-to-tab-in-clipboard))
 #+END_SRC
 
-This function will convert the content of the clipboard from a tab separated format (excel data) to an org-table format (adding | characters). This is particular handy for copying data from excel to org-mode.
+This function will convert the content of the clipboard from a tab separated format (csv, or spreadsheet data) to an org-table format (adding | characters). This is particular handy for copying data from spreadsheets to org-mode.
 #+BEGIN_SRC emacs-lisp :tangle config.el :results silent
 (defun my-convert-tabs-to-org-table-in-clipboard ()
   "Convert tabs to org table format in clipboard contents."
@@ -1033,7 +1046,6 @@ This Emacs Lisp function, =my-generate-org-links-to-pictures-subdir=, creates li
 ** Show asset allocation
 Show a map of my asset allocation in time by running a Python script.
 #+BEGIN_SRC emacs-lisp :tangle config.el  :results silent
-
 (defun my-asset-allocation-in-time ()
   "Show my asset allocation versus time."
   (interactive)
